@@ -25,7 +25,6 @@
   .ms { font-family: "Material Symbols Outlined"; font-size: 20px; line-height: 1; display: inline-block; vertical-align: middle; }
   .hidden { display: none !important; }
 
-  /* Password Gate */
   .gate-wrap { min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
   .gate-card {
     width: min(420px, 94vw); background: var(--surface); border: 1px solid var(--border);
@@ -42,7 +41,6 @@
   input:focus, textarea:focus { border-color: #3ea6ff; }
   .err { color: var(--bad); font-size: 13px; min-height: 18px; }
 
-  /* WebTube Top Header + Sidebar Render Layout */
   .yt-top {
     height: 56px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
     background: #0f0f0f; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
@@ -86,6 +84,7 @@
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
   }
   .btn:hover { background: #3a3a3a; }
+  .btn.sm { padding: 5px 11px; font-size: 12px; }
   .btn.pri { background: #f1f1f1; color: #0f0f0f; }
   .btn.red { background: var(--accent); color: #fff; }
   .btn.green { background: #16a34a; color: #fff; }
@@ -120,7 +119,6 @@
   .deploy-row:hover { background: #2d2d2d; }
   .sha { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: #ff6b81; }
 
-  /* Logs & Shell Terminal */
   .term {
     background: #0a0a0a; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.55;
@@ -130,7 +128,6 @@
   .log-error { color: #f87171; }
   .log-ts { color: #737373; margin-right: 6px; }
 
-  /* Live Preview Iframe */
   .prev-frame-wrap {
     border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #000;
     display: flex; flex-direction: column;
@@ -142,12 +139,16 @@
   .prev-url { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #ccc; background: #121212; padding: 5px 12px; border-radius: 999px; flex: 1; min-width: 180px; }
   .prev-iframe { width: 100%; height: 640px; border: 0; background: #0f0f0f; display: block; }
 
-  /* Env Table */
   .env-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    background: var(--card); border-radius: 10px; padding: 9px 13px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: var(--card); border-radius: 12px; padding: 10px 13px;
     font-family: ui-monospace, Menlo, monospace; font-size: 12px;
   }
+  .env-add-form {
+    display: grid; grid-template-columns: minmax(150px, 1fr) minmax(180px, 2fr) auto; gap: 8px; align-items: center;
+    background: var(--card); padding: 12px; border-radius: 12px;
+  }
+  @media (max-width: 680px) { .env-add-form { grid-template-columns: 1fr; } }
 
   .toast {
     position: fixed; bottom: 18px; right: 18px; z-index: 99; background: #f1f1f1; color: #0f0f0f;
@@ -158,7 +159,6 @@
 </head>
 <body>
 
-<!-- Password Gate -->
 <div class="gate-wrap" id="gateWrap">
   <form class="gate-card" id="gateForm">
     <div class="brand"><span class="logo-box"><span class="ms" style="font-size:18px">play_arrow</span></span>WebTube Render Panel</div>
@@ -170,7 +170,6 @@
   </form>
 </div>
 
-<!-- WebTube-Original Render Dashboard -->
 <div class="hidden" id="dashRoot">
   <header class="yt-top">
     <div style="display:flex;align-items:center;gap:12px">
@@ -205,7 +204,7 @@
     </aside>
 
     <main class="main">
-      <!-- PREVIEW TAB (Live Site Iframe + Up/Down Status) -->
+      <!-- PREVIEW TAB -->
       <section id="tab-preview" style="display:flex;flex-direction:column;gap:14px">
         <div class="stat-grid">
           <div class="stat-box"><span class="stat-lbl">Live Site Status</span><span class="stat-val" id="pvStatus">Checking…</span></div>
@@ -218,8 +217,8 @@
             <span class="pill ok" id="pvFramePill">● UP</span>
             <div class="prev-url">https://webtok.webtok.workers.dev</div>
             <div style="display:flex;gap:6px">
-              <button type="button" class="btn" id="pvReloadBtn" style="padding:5px 11px;font-size:12px"><span class="ms" style="font-size:16px">refresh</span>Reload Preview</button>
-              <a class="btn pri" href="https://webtok.webtok.workers.dev" target="_blank" rel="noopener" style="padding:5px 11px;font-size:12px"><span class="ms" style="font-size:16px">open_in_new</span>Open</a>
+              <button type="button" class="btn sm" id="pvReloadBtn"><span class="ms" style="font-size:16px">refresh</span>Reload Preview</button>
+              <a class="btn pri sm" href="https://webtok.webtok.workers.dev" target="_blank" rel="noopener"><span class="ms" style="font-size:16px">open_in_new</span>Open</a>
             </div>
           </div>
           <iframe class="prev-iframe" id="pvIframe" src="https://webtok.webtok.workers.dev" title="WebTok Live Preview"></iframe>
@@ -267,7 +266,7 @@
         </div>
       </section>
 
-      <!-- COMPUTE TAB (Specs) -->
+      <!-- COMPUTE TAB -->
       <section id="tab-compute" class="hidden">
         <div class="card">
           <h2><span class="ms" style="color:var(--accent)">memory</span>Compute &amp; Hardware Specs (Linux Mint Self-Host)</h2>
@@ -275,15 +274,26 @@
         </div>
       </section>
 
-      <!-- ENVIRONMENT TAB -->
-      <section id="tab-env" class="hidden">
+      <!-- ENVIRONMENT TAB (Render-style Add / Edit / Delete / Reveal + Restart Server!) -->
+      <section id="tab-env" class="hidden" style="display:flex;flex-direction:column;gap:14px">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-            <h2><span class="ms" style="color:var(--accent)">key</span>Environment Variables</h2>
-            <input type="search" id="envSearch" placeholder="Filter variables…" style="max-width:240px;padding:7px 12px">
+            <h2><span class="ms" style="color:var(--accent)">key</span>Environment Variables (.env)</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer">
+                <input type="checkbox" id="envShowSys" style="accent-color:var(--accent)">Show system vars
+              </label>
+              <input type="search" id="envSearch" placeholder="Filter…" style="width:170px;padding:6px 12px">
+              <button type="button" class="btn red sm" id="restartSrvBtn" title="Restart Node server so startup env changes take effect"><span class="ms" style="font-size:16px">restart_alt</span>Restart Server</button>
+            </div>
           </div>
-          <div class="sub">Sensitive keys/secrets are automatically masked for safety.</div>
-          <div id="envList" style="display:flex;flex-direction:column;gap:6px"><div class="sub">Loading environment…</div></div>
+          <div class="sub">Add, edit, or remove environment variables directly in your Linux Mint <code>.env</code> file (updates live + persists across restarts).</div>
+          <form class="env-add-form" id="envAddForm">
+            <input type="text" id="envNewKey" placeholder="KEY_NAME" autocomplete="off" style="font-family:ui-monospace,Menlo,monospace">
+            <input type="text" id="envNewVal" placeholder="value" autocomplete="off" style="font-family:ui-monospace,Menlo,monospace">
+            <button type="submit" class="btn pri"><span class="ms" style="font-size:17px">add</span>Add / Update</button>
+          </form>
+          <div id="envList" style="display:flex;flex-direction:column;gap:8px"><div class="sub">Loading environment…</div></div>
         </div>
       </section>
 
@@ -307,7 +317,7 @@
         </div>
       </section>
 
-      <!-- SETTINGS TAB (Site Power + Cloudflare Security!) -->
+      <!-- SETTINGS TAB (Site Power + Cloudflare Security) -->
       <section id="tab-settings" class="hidden" style="display:flex;flex-direction:column;gap:16px">
         <div class="card">
           <h2><span class="ms" style="color:var(--accent)">power_settings_new</span>Site Power &amp; Maintenance Mode</h2>
@@ -372,6 +382,7 @@ const SESSION_KEY = "wt_panel_token_hash";
 let panelHash = sessionStorage.getItem(SESSION_KEY) || "";
 let currentConfig = null;
 let envCache = [];
+let revealedValues = {};
 let shellHistory = [];
 let shellHistIdx = -1;
 
@@ -475,7 +486,7 @@ async function loadLogs() {
     if (!list.length) { el.textContent = "No server logs captured yet."; return; }
     el.innerHTML = list.map(l => `<div class="log-${esc(l.level)}"><span class="log-ts">${esc(l.ts.slice(11, 19))}</span>[${esc(l.level.toUpperCase())}] ${esc(l.msg)}</div>`).join("");
     el.scrollTop = el.scrollHeight;
-  } catch (e) { el.textContent = "Logs unavailable (wait for auto-deploy or check server): " + e.message; }
+  } catch (e) { el.textContent = "Logs unavailable: " + e.message; }
 }
 
 async function loadEvents() {
@@ -528,12 +539,61 @@ async function loadCompute() {
 function renderEnvList() {
   const box = document.getElementById("envList");
   const q = (document.getElementById("envSearch")?.value || "").trim().toLowerCase();
-  const list = q ? envCache.filter(v => v.key.toLowerCase().includes(q)) : envCache;
-  box.innerHTML = list.length ? list.map(v => `
-    <div class="env-row">
-      <span style="color:#ff6b81;font-weight:700">${esc(v.key)}</span>
-      <span style="color:#ccc;word-break:break-all">${esc(v.value)}</span>
-    </div>`).join("") : '<div class="sub">No matching environment variables.</div>';
+  const showSys = !!document.getElementById("envShowSys")?.checked;
+  let list = envCache.filter(v => showSys || v.source === ".env");
+  if (q) list = list.filter(v => v.key.toLowerCase().includes(q));
+  box.innerHTML = "";
+  if (!list.length) {
+    box.innerHTML = '<div class="sub">No matching environment variables. Add one above!</div>';
+    return;
+  }
+  list.forEach(v => {
+    const isRev = Object.prototype.hasOwnProperty.call(revealedValues, v.key);
+    const valTxt = isRev ? revealedValues[v.key] : v.value;
+    const row = document.createElement("div");
+    row.className = "env-row";
+    row.innerHTML = `
+      <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:3px">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span style="color:#ff6b81;font-weight:700">${esc(v.key)}</span>
+          <span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.08);color:#aaa">${esc(v.source)}</span>
+        </div>
+        <div style="color:#d4d4d4;word-break:break-all">${esc(valTxt)}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <button type="button" class="btn sm" data-rev title="Reveal / Hide value"><span class="ms" style="font-size:15px">${isRev ? "visibility_off" : "visibility"}</span></button>
+        <button type="button" class="btn sm" data-edit title="Edit value"><span class="ms" style="font-size:15px">edit</span>Edit</button>
+        ${v.source === ".env" ? '<button type="button" class="btn sm red" data-del title="Remove from .env"><span class="ms" style="font-size:15px">delete</span></button>' : ""}
+      </div>`;
+    row.querySelector("[data-rev]").onclick = async () => {
+      if (isRev) { delete revealedValues[v.key]; renderEnvList(); return; }
+      try {
+        const r = await authedJson(NODE_API + "/env/reveal", { method: "POST", body: JSON.stringify({ key: v.key }) });
+        revealedValues[v.key] = r.value;
+        renderEnvList();
+      } catch (e) { showToast(e.message); }
+    };
+    row.querySelector("[data-edit]").onclick = async () => {
+      try {
+        const r = await authedJson(NODE_API + "/env/reveal", { method: "POST", body: JSON.stringify({ key: v.key }) });
+        document.getElementById("envNewKey").value = v.key;
+        document.getElementById("envNewVal").value = r.value;
+        document.getElementById("envNewVal").focus();
+        showToast(`Loaded ${v.key} into editor above`);
+      } catch (e) { showToast(e.message); }
+    };
+    const delBtn = row.querySelector("[data-del]");
+    if (delBtn) delBtn.onclick = async () => {
+      if (!confirm(`Delete ${v.key} from .env?`)) return;
+      try {
+        await authedJson(NODE_API + "/env/delete", { method: "POST", body: JSON.stringify({ key: v.key }) });
+        delete revealedValues[v.key];
+        showToast(`Deleted ${v.key}`);
+        loadEnv();
+      } catch (e) { showToast(e.message); }
+    };
+    box.appendChild(row);
+  });
 }
 
 async function loadEnv() {
@@ -543,6 +603,29 @@ async function loadEnv() {
     renderEnvList();
   } catch (e) { document.getElementById("envList").innerHTML = `<div class="sub">Environment unavailable: ${esc(e.message)}</div>`; }
 }
+
+document.getElementById("envAddForm").onsubmit = async e => {
+  e.preventDefault();
+  const key = document.getElementById("envNewKey").value.trim();
+  const value = document.getElementById("envNewVal").value;
+  if (!key) return;
+  try {
+    await authedJson(NODE_API + "/env/set", { method: "POST", body: JSON.stringify({ key, value }) });
+    delete revealedValues[key];
+    document.getElementById("envNewKey").value = "";
+    document.getElementById("envNewVal").value = "";
+    showToast(`Saved ${key} to .env!`);
+    loadEnv();
+  } catch (err) { showToast("Failed: " + err.message); }
+};
+
+document.getElementById("restartSrvBtn").onclick = async () => {
+  if (!confirm("Restart the WebTok Node server now? (Takes ~3 seconds)")) return;
+  try {
+    await authedJson(NODE_API + "/restart", { method: "POST" });
+    showToast("Restarting server… back in ~3 seconds!");
+  } catch (e) { showToast("Restart sent (" + e.message + ")"); }
+};
 
 async function runShellCmd(cmd) {
   const out = document.getElementById("shellOut");
@@ -598,6 +681,7 @@ document.getElementById("reloadLogsBtn").onclick = loadLogs;
 document.getElementById("reloadEventsBtn").onclick = loadEvents;
 document.getElementById("reloadMetricsBtn").onclick = loadMetrics;
 document.getElementById("envSearch").oninput = renderEnvList;
+document.getElementById("envShowSys").onchange = renderEnvList;
 
 document.getElementById("shellQuick").onclick = e => {
   const b = e.target.closest("[data-cmd]");
@@ -644,6 +728,7 @@ document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
 document.getElementById("lockBtn").onclick = () => {
   sessionStorage.removeItem(SESSION_KEY);
   panelHash = "";
+  revealedValues = {};
   document.getElementById("dashRoot").classList.add("hidden");
   document.getElementById("gateWrap").classList.remove("hidden");
 };
