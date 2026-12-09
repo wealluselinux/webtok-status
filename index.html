@@ -103,7 +103,7 @@
       </div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a class="btn" href="https://webtok.webtok.workers.dev" target="_blank" rel="noopener"><span class="ms">open_in_new</span>Open WebTok</a>
+      <a class="btn" href="https://app.linden-portal.workers.dev" target="_blank" rel="noopener"><span class="ms">open_in_new</span>Open WebTok</a>
       <button class="btn pri" id="refreshBtn" type="button"><span class="ms">refresh</span>Check Now</button>
     </div>
   </header>
@@ -122,17 +122,17 @@
   <section class="grid" id="svcList"></section>
 
   <footer>
-    Auto-refreshes every 30s · <a href="https://webtok.webtok.workers.dev" target="_blank" rel="noopener">webtok.webtok.workers.dev</a>
+    Auto-refreshes every 30s · <a href="https://app.linden-portal.workers.dev" target="_blank" rel="noopener">app.linden-portal.workers.dev</a>
   </footer>
 </main>
 
 <script>
 const SERVICES = [
-  { id: "main", name: "WebTok App & Cloudflare Edge", desc: "Main web app, tunnel origin & Cloudflare security layer", icon: "public", url: "https://webtok.webtok.workers.dev/__tunnel_health", isHealth: true },
-  { id: "media", name: "Media CDN (Google Drive Worker)", desc: "Video, photo & sticker streaming proxy", icon: "video_library", url: "https://webtok-media.webtok.workers.dev/" },
-  { id: "live", name: "WebTok Live Streams", desc: "Live directory & WebRTC screen-share signaling", icon: "sensors", url: "https://webtok.webtok.workers.dev/api/live" },
-  { id: "sounds", name: "Sounds & Audio Library", desc: "Uploaded sounds & audio tracks API", icon: "music_note", url: "https://webtok.webtok.workers.dev/api/sounds" },
-  { id: "views", name: "Database & Analytics API", desc: "Turso database & video view counts", icon: "database", url: "https://webtok.webtok.workers.dev/api/video-views?ids=ping" },
+  { id: "main", name: "WebTok App & Cloudflare Edge", desc: "Main web app, tunnel origin & Cloudflare security layer", icon: "public", url: "https://app.linden-portal.workers.dev/__tunnel_health", isHealth: true },
+  { id: "media", name: "Media CDN (Google Drive Worker)", desc: "Video, photo & sticker streaming proxy", icon: "video_library", url: "https://media.linden-portal.workers.dev/" },
+  { id: "live", name: "WebTok Live Streams", desc: "Live directory & WebRTC screen-share signaling", icon: "sensors", url: "https://app.linden-portal.workers.dev/api/live" },
+  { id: "sounds", name: "Sounds & Audio Library", desc: "Uploaded sounds & audio tracks API", icon: "music_note", url: "https://app.linden-portal.workers.dev/api/sounds" },
+  { id: "views", name: "Database & Analytics API", desc: "Turso database & video view counts", icon: "database", url: "https://app.linden-portal.workers.dev/api/video-views?ids=ping" },
   { id: "github", name: "Auto-Deploy Source (GitHub)", desc: "wealluselinux/webtok main repository", icon: "code", url: "https://api.github.com/repos/wealluselinux/webtok" }
 ];
 
