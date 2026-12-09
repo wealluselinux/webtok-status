@@ -128,48 +128,12 @@
 
 <script>
 const SERVICES = [
-  {
-    id: "main",
-    name: "WebTok App & Cloudflare Edge",
-    desc: "Main web app, tunnel origin & Cloudflare security layer",
-    icon: "public",
-    url: "https://webtok.webtok.workers.dev/__tunnel_health"
-  },
-  {
-    id: "media",
-    name: "Media CDN (Google Drive Worker)",
-    desc: "Video, photo & sticker streaming proxy",
-    icon: "video_library",
-    url: "https://webtok-media.webtok.workers.dev/"
-  },
-  {
-    id: "live",
-    name: "WebTok Live Streams",
-    desc: "Live directory & WebRTC screen-share signaling",
-    icon: "sensors",
-    url: "https://webtok.webtok.workers.dev/api/live"
-  },
-  {
-    id: "sounds",
-    name: "Sounds & Audio Library",
-    desc: "Uploaded sounds & audio tracks API",
-    icon: "music_note",
-    url: "https://webtok.webtok.workers.dev/api/sounds"
-  },
-  {
-    id: "views",
-    name: "Database & Analytics API",
-    desc: "Turso database & video view counts",
-    icon: "database",
-    url: "https://webtok.webtok.workers.dev/api/video-views?ids=ping"
-  },
-  {
-    id: "github",
-    name: "Auto-Deploy Source (GitHub)",
-    desc: "wealluselinux/webtok main repository",
-    icon: "code",
-    url: "https://api.github.com/repos/wealluselinux/webtok"
-  }
+  { id: "main", name: "WebTok App & Cloudflare Edge", desc: "Main web app, tunnel origin & Cloudflare security layer", icon: "public", url: "https://webtok.webtok.workers.dev/__tunnel_health", isHealth: true },
+  { id: "media", name: "Media CDN (Google Drive Worker)", desc: "Video, photo & sticker streaming proxy", icon: "video_library", url: "https://webtok-media.webtok.workers.dev/" },
+  { id: "live", name: "WebTok Live Streams", desc: "Live directory & WebRTC screen-share signaling", icon: "sensors", url: "https://webtok.webtok.workers.dev/api/live" },
+  { id: "sounds", name: "Sounds & Audio Library", desc: "Uploaded sounds & audio tracks API", icon: "music_note", url: "https://webtok.webtok.workers.dev/api/sounds" },
+  { id: "views", name: "Database & Analytics API", desc: "Turso database & video view counts", icon: "database", url: "https://webtok.webtok.workers.dev/api/video-views?ids=ping" },
+  { id: "github", name: "Auto-Deploy Source (GitHub)", desc: "wealluselinux/webtok main repository", icon: "code", url: "https://api.github.com/repos/wealluselinux/webtok" }
 ];
 
 async function probeService(svc) {
@@ -178,18 +142,23 @@ async function probeService(svc) {
   try {
     const r = await fetch(svc.url + bust, { mode: "cors", cache: "no-store", signal: AbortSignal.timeout(9000) });
     const ms = Math.round(performance.now() - t0);
-    if (r.ok) return { state: "ok", label: "Operational", ms, detail: `HTTP ${r.status}` };
-    if (r.status >= 500) return { state: "bad", label: `Down (${r.status})`, ms, detail: `HTTP ${r.status}` };
-    return { state: "warn", label: `Status ${r.status}`, ms, detail: `HTTP ${r.status}` };
-  } catch (err) {
-    // If CORS blocked on a cross-origin endpoint, fall back to opaque reachability probe
+    if (svc.isHealth && r.ok) {
+      const j = await r.json().catch(() => ({}));
+      if (j.suspended) return { state: "warn", label: "Maintenance (Paused)", ms, suspended: true };
+      if (!j.configured) return { state: "warn", label: "Tunnel Starting", ms };
+      return { state: "ok", label: "Operational", ms };
+    }
+    if (r.ok) return { state: "ok", label: "Operational", ms };
+    if (r.status === 503) return { state: "warn", label: "Maintenance", ms };
+    if (r.status >= 500) return { state: "bad", label: `Down (${r.status})`, ms };
+    return { state: "warn", label: `Status ${r.status}`, ms };
+  } catch {
     try {
       const t1 = performance.now();
       await fetch(svc.url + bust, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(9000) });
-      const ms = Math.round(performance.now() - t1);
-      return { state: "ok", label: "Operational", ms, detail: "Reachable" };
+      return { state: "ok", label: "Operational", ms: Math.round(performance.now() - t1) };
     } catch {
-      return { state: "bad", label: "Offline", ms: Math.round(performance.now() - t0), detail: "Unreachable" };
+      return { state: "bad", label: "Offline", ms: Math.round(performance.now() - t0) };
     }
   }
 }
@@ -222,6 +191,7 @@ async function checkAll() {
   const results = await Promise.all(SERVICES.map(probeService));
   renderList(results);
 
+  const isMaint = results.some(r => r.suspended);
   const down = results.filter(r => r.state === "bad").length;
   const warn = results.filter(r => r.state === "warn").length;
   const orb = document.getElementById("overallOrb");
@@ -229,7 +199,11 @@ async function checkAll() {
   const title = document.getElementById("overallTitle");
   const sub = document.getElementById("overallSub");
 
-  if (down === 0 && warn === 0) {
+  if (isMaint) {
+    orb.className = "status-orb warn"; ic.textContent = "construction";
+    title.textContent = "Scheduled Maintenance";
+    sub.textContent = "WebTok is temporarily paused by the owner and will be back shortly.";
+  } else if (down === 0 && warn === 0) {
     orb.className = "status-orb ok"; ic.textContent = "check_circle";
     title.textContent = "All Systems Operational";
     sub.textContent = `All ${SERVICES.length} WebTok services are online and healthy.`;
