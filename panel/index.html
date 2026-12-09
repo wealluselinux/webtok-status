@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebTok Developer Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@500;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,500,1,0&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #141218; --surface: #211f26; --card: #2b2930;
+    --primary: #d0bcff; --on-primary: #381e72;
+    --text: #e6e0e9; --muted: #cac4d0;
+    --ok: #4ade80; --ok-bg: rgba(74,222,128,.16);
+    --bad: #f87171; --bad-bg: rgba(248,113,113,.16);
+    --outline: rgba(208,188,255,.16);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: "Google Sans", system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100dvh; padding: 28px 16px 64px;
+  }
+  .ms { font-family: "Material Symbols Outlined"; font-size: 20px; line-height: 1; display: inline-block; vertical-align: middle; }
+  .hidden { display: none !important; }
+  .gate-wrap { min-height: calc(100dvh - 80px); display: grid; place-items: center; }
+  .gate-card {
+    width: min(420px, 94vw); background: var(--surface); border: 1px solid var(--outline);
+    border-radius: 28px; padding: 30px 26px; display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 18px 48px rgba(0,0,0,.45);
+  }
+  .gate-card h1 { font-size: 22px; display: flex; align-items: center; gap: 8px; }
+  input[type=password] {
+    width: 100%; padding: 13px 16px; border-radius: 16px;
+    border: 1px solid var(--outline); background: var(--bg);
+    color: var(--text); font: inherit; font-size: 14px; outline: 0;
+  }
+  input[type=password]:focus { border-color: var(--primary); }
+  .btn {
+    border: 0; border-radius: 999px; padding: 10px 18px;
+    font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    background: var(--card); color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+  }
+  .btn.pri { background: var(--primary); color: var(--on-primary); }
+  .btn.bad { background: #dc2626; color: #fff; }
+  .err { color: var(--bad); font-size: 13px; min-height: 18px; }
+  .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .card {
+    background: var(--surface); border: 1px solid var(--outline);
+    border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .card h2 { font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .deploy-row {
+    background: var(--card); border-radius: 16px; padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+    text-decoration: none; color: inherit; transition: transform .12s;
+  }
+  .deploy-row:hover { transform: translateY(-1px); }
+  .sha {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    background: rgba(208,188,255,.16); color: var(--primary);
+  }
+  .pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .sub { font-size: 12.5px; color: var(--muted); }
+  .diag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .diag-item { background: var(--card); border-radius: 16px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+</style>
+</head>
+<body>
+
+<div class="gate-wrap" id="gateWrap">
+  <form class="gate-card" id="gateForm">
+    <h1><span class="ms" style="color:var(--primary)">shield_lock</span>Developer Panel</h1>
+    <div class="sub">Enter the WebTok developer access code to view recent deploys &amp; service diagnostics.</div>
+    <input type="password" id="codeIn" placeholder="Access code" autocomplete="off" required>
+    <div class="err" id="gateErr"></div>
+    <button class="btn pri" type="submit"><span class="ms">lock_open</span>Unlock Panel</button>
+    <a class="btn" href="/"><span class="ms">arrow_back</span>Back to Status</a>
+  </form>
+</div>
+
+<main class="wrap hidden" id="panelMain">
+  <header>
+    <div>
+      <h1 style="font-size:24px;display:flex;align-items:center;gap:8px"><span class="ms" style="color:var(--primary)">terminal</span>WebTok Developer Panel</h1>
+      <div class="sub">Live deploys (GitHub main auto-deploy) &amp; service diagnostics</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="/"><span class="ms">monitoring</span>Public Status</a>
+      <button class="btn pri" id="reloadBtn" type="button"><span class="ms">refresh</span>Refresh</button>
+      <button class="btn bad" id="lockBtn" type="button"><span class="ms">lock</span>Lock</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2><span class="ms" style="color:var(--primary)">bolt</span>Quick Links</h2>
+    <div class="links">
+      <a class="btn" href="https://webtok.webtok.workers.dev" target="_blank" rel="noopener">WebTok Live Site</a>
+      <a class="btn" href="https://webtok.webtok.workers.dev/admin" target="_blank" rel="noopener">WebTok Admin Panel</a>
+      <a class="btn" href="https://webtok-media.webtok.workers.dev/" target="_blank" rel="noopener">Media Worker</a>
+      <a class="btn" href="https://github.com/wealluselinux/webtok" target="_blank" rel="noopener">GitHub Repo</a>
+      <a class="btn" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare</a>
+      <a class="btn" href="https://dashboard.render.com/" target="_blank" rel="noopener">Render</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="ms" style="color:var(--primary)">dns</span>Live Endpoint Diagnostics</h2>
+    <div class="diag-grid" id="diagGrid"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="ms" style="color:var(--primary)">rocket_launch</span>Recent Deploys &amp; Commits (wealluselinux/webtok · main)</h2>
+    <div id="deploysList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </section>
+</main>
+
+<script>
+const ACCESS_HASH = "34a470ddebcb1ea7a1cdc07d4b923babaea4687adefd74b672b2cd2fd76ec12d";
+const SALT = "wt-panel-v1:";
+const SESSION_KEY = "wt_dev_panel_ok";
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+const ENDPOINTS = [
+  { name: "Main App Tunnel", url: "https://webtok.webtok.workers.dev/__tunnel_health" },
+  { name: "Media CDN Worker", url: "https://webtok-media.webtok.workers.dev/" },
+  { name: "Live Streams API", url: "https://webtok.webtok.workers.dev/api/live" },
+  { name: "Sounds API", url: "https://webtok.webtok.workers.dev/api/sounds" },
+  { name: "Video Views API", url: "https://webtok.webtok.workers.dev/api/video-views?ids=ping" },
+  { name: "GitHub API", url: "https://api.github.com/repos/wealluselinux/webtok" }
+];
+
+async function probe(ep) {
+  const t0 = performance.now();
+  const bust = (ep.url.includes("?") ? "&" : "?") + "_t=" + Date.now();
+  try {
+    const r = await fetch(ep.url + bust, { mode: "cors", cache: "no-store", signal: AbortSignal.timeout(8000) });
+    return { ok: r.ok, ms: Math.round(performance.now() - t0), info: `HTTP ${r.status}` };
+  } catch {
+    try {
+      const t1 = performance.now();
+      await fetch(ep.url + bust, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(8000) });
+      return { ok: true, ms: Math.round(performance.now() - t1), info: "Reachable" };
+    } catch {
+      return { ok: false, ms: Math.round(performance.now() - t0), info: "Offline" };
+    }
+  }
+}
+
+async function loadPanelData() {
+  const diag = document.getElementById("diagGrid");
+  const dep = document.getElementById("deploysList");
+  diag.innerHTML = '<div class="sub">Probing endpoints…</div>';
+  dep.innerHTML = '<div class="sub">Loading recent deploys from GitHub…</div>';
+
+  const [diagRes, commitsRes] = await Promise.all([
+    Promise.all(ENDPOINTS.map(async ep => ({ ep, res: await probe(ep) }))),
+    fetch("https://api.github.com/repos/wealluselinux/webtok/commits?sha=main&per_page=20", { cache: "no-store" })
+      .then(r => r.ok ? r.json() : [])
+      .catch(() => [])
+  ]);
+
+  diag.innerHTML = "";
+  diagRes.forEach(({ ep, res }) => {
+    const d = document.createElement("div");
+    d.className = "diag-item";
+    d.innerHTML = `
+      <div>
+        <div style="font-weight:700;font-size:13.5px">${ep.name}</div>
+        <div class="sub">${res.info} · ${res.ms} ms</div>
+      </div>
+      <span class="pill ${res.ok ? "ok" : "bad"}">${res.ok ? "Online" : "Offline"}</span>`;
+    diag.appendChild(d);
+  });
+
+  dep.innerHTML = "";
+  if (!Array.isArray(commitsRes) || !commitsRes.length) {
+    dep.innerHTML = '<div class="sub">Could not load commits (GitHub API rate limit or network error).</div>';
+    return;
+  }
+  commitsRes.forEach((c, idx) => {
+    const a = document.createElement("a");
+    a.className = "deploy-row";
+    a.href = c.html_url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    const msg = String(c.commit?.message || "").split("\n")[0];
+    const author = c.commit?.author?.name || c.author?.login || "Unknown";
+    const dt = c.commit?.author?.date ? new Date(c.commit.author.date).toLocaleString() : "";
+    const sha = String(c.sha || "").slice(0, 7);
+    a.innerHTML = `
+      <div style="min-width:0;flex:1">
+        <div style="font-weight:700;font-size:14px;word-break:break-word">${idx === 0 ? '<span class="pill ok" style="margin-right:6px">LATEST</span>' : ""}${msg.replace(/</g, "&lt;")}</div>
+        <div class="sub" style="margin-top:4px">${author.replace(/</g, "&lt;")} · ${dt}</div>
+      </div>
+      <span class="sha">${sha}</span>`;
+    dep.appendChild(a);
+  });
+}
+
+function showPanel() {
+  document.getElementById("gateWrap").classList.add("hidden");
+  document.getElementById("panelMain").classList.remove("hidden");
+  loadPanelData();
+}
+
+document.getElementById("gateForm").onsubmit = async e => {
+  e.preventDefault();
+  const code = document.getElementById("codeIn").value;
+  const err = document.getElementById("gateErr");
+  const h = await sha256Hex(SALT + code);
+  if (h === ACCESS_HASH) {
+    sessionStorage.setItem(SESSION_KEY, "1");
+    err.textContent = "";
+    document.getElementById("codeIn").value = "";
+    showPanel();
+  } else {
+    err.textContent = "Invalid access code.";
+  }
+};
+
+document.getElementById("reloadBtn").onclick = loadPanelData;
+document.getElementById("lockBtn").onclick = () => {
+  sessionStorage.removeItem(SESSION_KEY);
+  document.getElementById("panelMain").classList.add("hidden");
+  document.getElementById("gateWrap").classList.remove("hidden");
+};
+
+if (sessionStorage.getItem(SESSION_KEY) === "1") {
+  showPanel();
+}
+</script>
+</body>
+</html>
