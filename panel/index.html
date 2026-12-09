@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WebTube · WebTok Control Dashboard</title>
+<title>WebTube · Render Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,500,1,0&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0f0f0f; --sb: #141414; --surface: #1c1c1c; --card: #242424;
+    --bg: #0f0f0f; --sb: #0f0f0f; --surface: #181818; --card: #222222;
     --accent: #ff0033; --accent-soft: rgba(255,0,51,.16);
     --text: #f1f1f1; --muted: #aaaaaa;
     --ok: #4ade80; --ok-bg: rgba(74,222,128,.16);
@@ -29,105 +29,129 @@
   .gate-wrap { min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
   .gate-card {
     width: min(420px, 94vw); background: var(--surface); border: 1px solid var(--border);
-    border-radius: 24px; padding: 30px 26px; display: flex; flex-direction: column; gap: 14px;
+    border-radius: 20px; padding: 30px 26px; display: flex; flex-direction: column; gap: 14px;
     box-shadow: 0 20px 56px rgba(0,0,0,.6);
   }
-  .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 900; letter-spacing: -.4px; }
-  .logo-box { width: 32px; height: 22px; border-radius: 6px; background: var(--accent); color: #fff; display: grid; place-items: center; }
-  input[type=password], input[type=text], textarea {
-    width: 100%; padding: 12px 14px; border-radius: 12px;
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 900; letter-spacing: -.4px; }
+  .logo-box { width: 30px; height: 21px; border-radius: 6px; background: var(--accent); color: #fff; display: grid; place-items: center; }
+  input[type=password], input[type=text], input[type=search], textarea {
+    width: 100%; padding: 11px 14px; border-radius: 10px;
     border: 1px solid var(--border); background: #121212;
-    color: var(--text); font: inherit; font-size: 14px; outline: 0;
+    color: var(--text); font: inherit; font-size: 13.5px; outline: 0;
   }
-  input:focus, textarea:focus { border-color: var(--accent); }
+  input:focus, textarea:focus { border-color: #3ea6ff; }
   .err { color: var(--bad); font-size: 13px; min-height: 18px; }
 
-  /* Render-style WebTube Dashboard Shell */
-  .shell { display: flex; min-height: 100dvh; }
+  /* WebTube Top Header + Sidebar Render Layout */
+  .yt-top {
+    height: 56px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: #0f0f0f; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
+  }
+  .shell { display: flex; min-height: calc(100dvh - 56px); }
   .sidebar {
-    width: 248px; flex-shrink: 0; background: var(--sb); border-right: 1px solid var(--border);
-    padding: 16px 12px; display: flex; flex-direction: column; gap: 4px;
+    width: 232px; flex-shrink: 0; background: var(--sb); border-right: 1px solid var(--border);
+    padding: 12px 10px 28px; display: flex; flex-direction: column; gap: 2px;
   }
   @media (max-width: 820px) {
     .shell { flex-direction: column; }
-    .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .sb-foot { margin-top: 0 !important; flex-direction: row !important; }
+    .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); flex-direction: row; overflow-x: auto; padding: 8px 10px; }
+    .sb-sec, .sb-hr, .sb-foot { display: none; }
+    .nav-btn { width: auto !important; white-space: nowrap; }
   }
-  .sb-head { padding: 4px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .sb-sec { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #777; padding: 10px 12px 4px; }
+  .sb-hr { height: 1px; background: var(--border); margin: 8px 6px; }
   .nav-btn {
-    width: 100%; border: 0; background: transparent; color: var(--muted); border-radius: 10px;
-    padding: 10px 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-    display: flex; align-items: center; gap: 12px; text-decoration: none; text-align: left;
-    transition: background .12s, color .12s;
+    width: 100%; border: 0; background: transparent; color: var(--text); border-radius: 10px;
+    padding: 9px 12px; font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer;
+    display: flex; align-items: center; gap: 14px; text-decoration: none; text-align: left;
   }
-  .nav-btn:hover { background: var(--card); color: var(--text); }
-  .nav-btn.on { background: var(--card); color: #fff; font-weight: 700; }
-  .sb-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+  .nav-btn:hover { background: #272727; }
+  .nav-btn.on { background: #272727; font-weight: 700; }
+  .sb-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
 
-  .main { flex: 1; min-width: 0; padding: 24px 28px 64px; max-width: 1080px; display: flex; flex-direction: column; gap: 18px; }
-  @media (max-width: 720px) { .main { padding: 16px 14px 60px; } }
+  .main { flex: 1; min-width: 0; padding: 20px 24px 64px; max-width: 1140px; display: flex; flex-direction: column; gap: 16px; }
+  @media (max-width: 720px) { .main { padding: 14px 12px 60px; } }
 
-  .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .pill {
-    padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
-    display: inline-flex; align-items: center; gap: 6px; letter-spacing: .02em;
+    padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 5px;
   }
   .pill.ok { background: var(--ok-bg); color: var(--ok); }
   .pill.bad { background: var(--bad-bg); color: var(--bad); }
   .pill.warn { background: var(--warn-bg); color: var(--warn); }
 
   .btn {
-    border: 0; border-radius: 999px; padding: 9px 16px; font: inherit; font-size: 13.5px; font-weight: 700;
-    cursor: pointer; background: var(--card); color: var(--text);
+    border: 0; border-radius: 999px; padding: 8px 15px; font: inherit; font-size: 13px; font-weight: 700;
+    cursor: pointer; background: #272727; color: var(--text);
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
-    transition: transform .12s, opacity .12s, background .12s;
   }
-  .btn:hover { background: #333; transform: translateY(-1px); }
-  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .btn:hover { background: #3a3a3a; }
   .btn.pri { background: #f1f1f1; color: #0f0f0f; }
-  .btn.pri:hover { background: #fff; }
   .btn.red { background: var(--accent); color: #fff; }
-  .btn.red:hover { background: #e0002c; }
   .btn.green { background: #16a34a; color: #fff; }
-  .btn.green:hover { background: #15803d; }
 
   .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-    padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;
   }
-  .card h2 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-  .sub { font-size: 13px; color: var(--muted); }
+  .card h2 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .sub { font-size: 12.5px; color: var(--muted); }
 
-  .svc-hero {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-    background: linear-gradient(135deg, #1d1518, #191919 65%); border: 1px solid rgba(255,0,51,.22);
-    border-radius: 20px; padding: 22px;
-  }
-  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
-  .stat-box { background: var(--card); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
-  .stat-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
-  .stat-val { font-size: 16px; font-weight: 800; word-break: break-all; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .stat-box { background: var(--card); border-radius: 12px; padding: 13px 15px; display: flex; flex-direction: column; gap: 4px; }
+  .stat-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .stat-val { font-size: 16px; font-weight: 800; word-break: break-word; }
+
+  .bar-track { height: 8px; border-radius: 999px; background: #333; overflow: hidden; margin-top: 6px; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width .25s; }
 
   .toggle-row {
     display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    background: var(--card); border-radius: 14px; padding: 14px 16px;
+    background: var(--card); border-radius: 12px; padding: 13px 15px;
   }
-  .toggle-row input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
-  .fld { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .toggle-row input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+  .fld { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 
   .deploy-row {
-    background: var(--card); border-radius: 14px; padding: 12px 15px;
+    background: var(--card); border-radius: 12px; padding: 11px 14px;
     display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
-    text-decoration: none; color: inherit; transition: background .12s;
+    text-decoration: none; color: inherit;
   }
-  .deploy-row:hover { background: #2e2e2e; }
-  .sha {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700;
-    padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: #ff6b81;
+  .deploy-row:hover { background: #2d2d2d; }
+  .sha { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: #ff6b81; }
+
+  /* Logs & Shell Terminal */
+  .term {
+    background: #0a0a0a; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.55;
+    max-height: 460px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; color: #e5e5e5;
   }
+  .log-warn { color: #fbbf24; }
+  .log-error { color: #f87171; }
+  .log-ts { color: #737373; margin-right: 6px; }
+
+  /* Live Preview Iframe */
+  .prev-frame-wrap {
+    border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #000;
+    display: flex; flex-direction: column;
+  }
+  .prev-chrome {
+    background: #1f1f1f; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+  }
+  .prev-url { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #ccc; background: #121212; padding: 5px 12px; border-radius: 999px; flex: 1; min-width: 180px; }
+  .prev-iframe { width: 100%; height: 640px; border: 0; background: #0f0f0f; display: block; }
+
+  /* Env Table */
+  .env-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--card); border-radius: 10px; padding: 9px 13px;
+    font-family: ui-monospace, Menlo, monospace; font-size: 12px;
+  }
+
   .toast {
-    position: fixed; bottom: 20px; right: 20px; z-index: 99; background: #f1f1f1; color: #0f0f0f;
-    padding: 11px 18px; border-radius: 999px; font-weight: 700; font-size: 13.5px;
+    position: fixed; bottom: 18px; right: 18px; z-index: 99; background: #f1f1f1; color: #0f0f0f;
+    padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 13px;
     box-shadow: 0 10px 30px rgba(0,0,0,.55);
   }
 </style>
@@ -137,8 +161,8 @@
 <!-- Password Gate -->
 <div class="gate-wrap" id="gateWrap">
   <form class="gate-card" id="gateForm">
-    <div class="brand"><span class="logo-box"><span class="ms" style="font-size:18px">play_arrow</span></span>WebTube Dashboard</div>
-    <div class="sub">Enter your developer access code to manage WebTok, Cloudflare Edge Security, and live site power.</div>
+    <div class="brand"><span class="logo-box"><span class="ms" style="font-size:18px">play_arrow</span></span>WebTube Render Panel</div>
+    <div class="sub">Enter your access code to manage WebTok (Preview, Deploys, Logs, Events, Metrics, Compute, Environment, Shell &amp; Settings).</div>
     <input type="password" id="codeIn" placeholder="Access code" autocomplete="off" required>
     <div class="err" id="gateErr"></div>
     <button class="btn red" type="submit"><span class="ms">lock_open</span>Unlock Dashboard</button>
@@ -146,164 +170,212 @@
   </form>
 </div>
 
-<!-- Main Render-Style WebTube Dashboard -->
-<div class="shell hidden" id="dashShell">
-  <aside class="sidebar">
-    <div class="sb-head">
-      <div class="brand"><span class="logo-box"><span class="ms" style="font-size:18px">play_arrow</span></span>WebTube</div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-        <span class="sub" style="font-size:12px">webtok-prod</span>
-        <span class="pill ok" id="sbStatusPill">● LIVE</span>
-      </div>
+<!-- WebTube-Original Render Dashboard -->
+<div class="hidden" id="dashRoot">
+  <header class="yt-top">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="brand"><span class="logo-box"><span class="ms" style="font-size:18px">play_arrow</span></span>WebTube <span style="font-size:12px;font-weight:600;color:var(--muted)">· webtok-prod</span></div>
+      <span class="pill ok" id="topStatusPill">● LIVE</span>
     </div>
-    <button class="nav-btn on" data-tab="overview"><span class="ms">dashboard</span>Overview</button>
-    <button class="nav-btn" data-tab="deploys"><span class="ms">rocket_launch</span>Deploys</button>
-    <button class="nav-btn" data-tab="settings"><span class="ms">tune</span>Site Settings</button>
-    <button class="nav-btn" data-tab="security"><span class="ms">shield</span>Cloudflare Security</button>
-    <button class="nav-btn" data-tab="diag"><span class="ms">dns</span>Diagnostics</button>
-    <div class="sb-foot">
-      <a class="nav-btn" href="https://webtok.webtok.workers.dev" target="_blank" rel="noopener"><span class="ms">open_in_new</span>Open WebTok</a>
-      <a class="nav-btn" href="/"><span class="ms">monitoring</span>Public Status</a>
-      <button class="nav-btn" id="lockBtn" style="color:var(--bad)"><span class="ms">lock</span>Lock Panel</button>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="refreshAllBtn" type="button"><span class="ms">refresh</span>Refresh</button>
+      <button class="btn red" id="quickPowerBtn" type="button"><span class="ms">power_settings_new</span>Turn Site Off</button>
     </div>
-  </aside>
+  </header>
 
-  <main class="main">
-    <div class="top-bar">
-      <div>
-        <h1 style="font-size:23px;font-weight:900" id="pageTitle">Service Overview</h1>
-        <div class="sub">webtok.webtok.workers.dev · Cloudflare Worker + Linux Mint Self-Host</div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sb-sec">Manage</div>
+      <button class="nav-btn on" data-tab="preview"><span class="ms">preview</span>Preview</button>
+      <button class="nav-btn" data-tab="deploys"><span class="ms">rocket_launch</span>Deploys</button>
+      <button class="nav-btn" data-tab="logs"><span class="ms">article</span>Logs</button>
+      <button class="nav-btn" data-tab="events"><span class="ms">timeline</span>Events</button>
+      <button class="nav-btn" data-tab="metrics"><span class="ms">monitoring</span>Metrics</button>
+      <div class="sb-hr"></div>
+      <div class="sb-sec">Server</div>
+      <button class="nav-btn" data-tab="compute"><span class="ms">memory</span>Compute</button>
+      <button class="nav-btn" data-tab="env"><span class="ms">key</span>Environment</button>
+      <button class="nav-btn" data-tab="shell"><span class="ms">terminal</span>Shell</button>
+      <button class="nav-btn" data-tab="settings"><span class="ms">settings</span>Settings</button>
+      <div class="sb-foot">
+        <a class="nav-btn" href="https://webtok.webtok.workers.dev" target="_blank" rel="noopener"><span class="ms">open_in_new</span>Open WebTok</a>
+        <a class="nav-btn" href="/"><span class="ms">public</span>Public Status</a>
+        <button class="nav-btn" id="lockBtn" style="color:var(--bad)"><span class="ms">lock</span>Lock Panel</button>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn" id="refreshAllBtn" type="button"><span class="ms">refresh</span>Refresh</button>
-        <button class="btn red" id="quickPowerBtn" type="button"><span class="ms">power_settings_new</span>Turn Site Off</button>
-      </div>
-    </div>
+    </aside>
 
-    <!-- OVERVIEW TAB -->
-    <section id="tab-overview" style="display:flex;flex-direction:column;gap:16px">
-      <div class="svc-hero">
-        <div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
-            <b style="font-size:20px">WebTok Production</b>
-            <span class="pill ok" id="heroPill">● LIVE</span>
-          </div>
-          <div class="sub" id="heroSub">Serving traffic through Cloudflare Worker + Linux Mint tunnel</div>
+    <main class="main">
+      <!-- PREVIEW TAB (Live Site Iframe + Up/Down Status) -->
+      <section id="tab-preview" style="display:flex;flex-direction:column;gap:14px">
+        <div class="stat-grid">
+          <div class="stat-box"><span class="stat-lbl">Live Site Status</span><span class="stat-val" id="pvStatus">Checking…</span></div>
+          <div class="stat-box"><span class="stat-lbl">Response Latency</span><span class="stat-val" id="pvLatency">—</span></div>
+          <div class="stat-box"><span class="stat-lbl">Linux Mint Tunnel</span><span class="stat-val" id="pvTunnel">—</span></div>
+          <div class="stat-box"><span class="stat-lbl">Cloudflare Turnstile</span><span class="stat-val" id="pvTurnstile">—</span></div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a class="btn pri" href="https://webtok.webtok.workers.dev" target="_blank" rel="noopener"><span class="ms">open_in_new</span>Visit Site</a>
-          <a class="btn" href="https://webtok.webtok.workers.dev/admin" target="_blank" rel="noopener"><span class="ms">admin_panel_settings</span>WebTok Admin</a>
-        </div>
-      </div>
-
-      <div class="stat-grid">
-        <div class="stat-box"><span class="stat-lbl">Site Status</span><span class="stat-val" id="ovState">Checking…</span></div>
-        <div class="stat-box"><span class="stat-lbl">Linux Mint Tunnel</span><span class="stat-val" id="ovTunnel">Checking…</span></div>
-        <div class="stat-box"><span class="stat-lbl">Turnstile Edge Check</span><span class="stat-val" id="ovTurnstile">—</span></div>
-        <div class="stat-box"><span class="stat-lbl">Last Updated</span><span class="stat-val" id="ovUpdated">—</span></div>
-      </div>
-
-      <div class="card">
-        <h2><span class="ms" style="color:var(--accent)">rocket_launch</span>Latest Auto-Deploys</h2>
-        <div id="ovDeploys" style="display:flex;flex-direction:column;gap:8px"><div class="sub">Loading deploys…</div></div>
-      </div>
-    </section>
-
-    <!-- DEPLOYS TAB -->
-    <section id="tab-deploys" class="hidden">
-      <div class="card">
-        <h2><span class="ms" style="color:var(--accent)">rocket_launch</span>Recent Deploys (wealluselinux/webtok · main)</h2>
-        <div id="fullDeploys" style="display:flex;flex-direction:column;gap:8px"></div>
-      </div>
-    </section>
-
-    <!-- SETTINGS TAB -->
-    <section id="tab-settings" class="hidden" style="display:flex;flex-direction:column;gap:16px">
-      <div class="card">
-        <h2><span class="ms" style="color:var(--accent)">power_settings_new</span>Site Power &amp; Maintenance Mode</h2>
-        <div class="sub">Turn WebTok off instantly from Cloudflare Edge without touching your Linux Mint server.</div>
-        <label class="toggle-row">
-          <div>
-            <b style="display:block;font-size:14.5px">Suspend / Turn Site Off (Maintenance Mode)</b>
-            <span class="sub">Visitors will see your custom maintenance screen until you turn the site back on.</span>
+        <div class="prev-frame-wrap">
+          <div class="prev-chrome">
+            <span class="pill ok" id="pvFramePill">● UP</span>
+            <div class="prev-url">https://webtok.webtok.workers.dev</div>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn" id="pvReloadBtn" style="padding:5px 11px;font-size:12px"><span class="ms" style="font-size:16px">refresh</span>Reload Preview</button>
+              <a class="btn pri" href="https://webtok.webtok.workers.dev" target="_blank" rel="noopener" style="padding:5px 11px;font-size:12px"><span class="ms" style="font-size:16px">open_in_new</span>Open</a>
+            </div>
           </div>
-          <input type="checkbox" id="cfgSuspended">
-        </label>
-        <label class="fld">Maintenance Screen Title
-          <input type="text" id="cfgSuspendTitle" maxlength="120" placeholder="WebTok is temporarily offline">
-        </label>
-        <label class="fld">Maintenance Screen Message
-          <textarea id="cfgSuspendMsg" rows="3" maxlength="400" placeholder="We are doing quick maintenance and will be back online shortly!"></textarea>
-        </label>
-        <div style="display:flex;justify-content:flex-end;gap:10px">
-          <button type="button" class="btn red" id="saveSettingsBtn"><span class="ms">save</span>Save Settings to Cloudflare</button>
+          <iframe class="prev-iframe" id="pvIframe" src="https://webtok.webtok.workers.dev" title="WebTok Live Preview"></iframe>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- SECURITY TAB -->
-    <section id="tab-security" class="hidden" style="display:flex;flex-direction:column;gap:16px">
-      <div class="card">
-        <h2><span class="ms" style="color:var(--accent)">shield</span>Cloudflare Edge Security Controls</h2>
-        <div class="sub">Toggle live edge protections running on your Cloudflare Worker before traffic hits Linux Mint.</div>
-        <label class="toggle-row">
-          <div>
-            <b style="display:block;font-size:14.5px">Cloudflare Turnstile Edge Gate</b>
-            <span class="sub">Shows the "Checking your browser" Turnstile verification to new browser visitors (24h pass cookie).</span>
-          </div>
-          <input type="checkbox" id="cfgTurnstile">
-        </label>
-        <label class="toggle-row">
-          <div>
-            <b style="display:block;font-size:14.5px">Per-IP Edge Rate Limiting</b>
-            <span class="sub">Limits auth endpoints to 30 req/min and API endpoints to 240 req/min per IP.</span>
-          </div>
-          <input type="checkbox" id="cfgRateLimit">
-        </label>
-        <label class="toggle-row">
-          <div>
-            <b style="display:block;font-size:14.5px">Exploit &amp; Vulnerability Scanner Blocker</b>
-            <span class="sub">Instantly blocks /.env, /.git, /wp-admin, sqlmap, nikto, and bot probes at the edge.</span>
-          </div>
-          <input type="checkbox" id="cfgScanner">
-        </label>
-        <div style="display:flex;justify-content:flex-end;gap:10px">
-          <button type="button" class="btn red" id="saveSecurityBtn"><span class="ms">save</span>Save Security Controls</button>
+      <!-- DEPLOYS TAB -->
+      <section id="tab-deploys" class="hidden">
+        <div class="card">
+          <h2><span class="ms" style="color:var(--accent)">rocket_launch</span>Auto-Deploys (wealluselinux/webtok · main)</h2>
+          <div id="deploysList" style="display:flex;flex-direction:column;gap:8px"><div class="sub">Loading deploys…</div></div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- DIAGNOSTICS TAB -->
-    <section id="tab-diag" class="hidden" style="display:flex;flex-direction:column;gap:16px">
-      <div class="card">
-        <h2><span class="ms" style="color:var(--accent)">dns</span>Live Endpoint Diagnostics</h2>
-        <div class="stat-grid" id="diagGrid"></div>
-      </div>
-      <div class="card">
-        <h2><span class="ms" style="color:var(--accent)">bolt</span>Quick Links</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a class="btn" href="https://webtok.webtok.workers.dev" target="_blank" rel="noopener">WebTok Live</a>
-          <a class="btn" href="https://webtok.webtok.workers.dev/admin" target="_blank" rel="noopener">WebTok Admin</a>
-          <a class="btn" href="https://webtok-media.webtok.workers.dev/" target="_blank" rel="noopener">Media Worker</a>
-          <a class="btn" href="https://github.com/wealluselinux/webtok" target="_blank" rel="noopener">GitHub Repo</a>
-          <a class="btn" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare</a>
-          <a class="btn" href="https://dashboard.render.com/" target="_blank" rel="noopener">Render</a>
+      <!-- LOGS TAB -->
+      <section id="tab-logs" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <h2><span class="ms" style="color:var(--accent)">article</span>Live Server Logs</h2>
+            <button type="button" class="btn" id="reloadLogsBtn"><span class="ms">refresh</span>Reload Logs</button>
+          </div>
+          <div class="term" id="logsTerm">Loading server logs…</div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
+
+      <!-- EVENTS TAB -->
+      <section id="tab-events" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <h2><span class="ms" style="color:var(--accent)">timeline</span>Events &amp; Audit Activity</h2>
+            <button type="button" class="btn" id="reloadEventsBtn"><span class="ms">refresh</span>Refresh</button>
+          </div>
+          <div id="eventsList" style="display:flex;flex-direction:column;gap:8px"><div class="sub">Loading events…</div></div>
+        </div>
+      </section>
+
+      <!-- METRICS TAB -->
+      <section id="tab-metrics" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h2><span class="ms" style="color:var(--accent)">monitoring</span>Live Server Metrics</h2>
+            <button type="button" class="btn" id="reloadMetricsBtn"><span class="ms">refresh</span>Refresh</button>
+          </div>
+          <div class="stat-grid" id="metricsGrid"><div class="sub">Loading metrics…</div></div>
+        </div>
+      </section>
+
+      <!-- COMPUTE TAB (Specs) -->
+      <section id="tab-compute" class="hidden">
+        <div class="card">
+          <h2><span class="ms" style="color:var(--accent)">memory</span>Compute &amp; Hardware Specs (Linux Mint Self-Host)</h2>
+          <div class="stat-grid" id="computeGrid"><div class="sub">Loading hardware specs…</div></div>
+        </div>
+      </section>
+
+      <!-- ENVIRONMENT TAB -->
+      <section id="tab-env" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <h2><span class="ms" style="color:var(--accent)">key</span>Environment Variables</h2>
+            <input type="search" id="envSearch" placeholder="Filter variables…" style="max-width:240px;padding:7px 12px">
+          </div>
+          <div class="sub">Sensitive keys/secrets are automatically masked for safety.</div>
+          <div id="envList" style="display:flex;flex-direction:column;gap:6px"><div class="sub">Loading environment…</div></div>
+        </div>
+      </section>
+
+      <!-- SHELL TAB -->
+      <section id="tab-shell" class="hidden">
+        <div class="card">
+          <h2><span class="ms" style="color:var(--accent)">terminal</span>Linux Mint Remote Shell</h2>
+          <div class="sub">Run commands directly on your Linux Mint WebTok server (15s timeout per command).</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap" id="shellQuick">
+            <button type="button" class="btn" data-cmd="uptime">uptime</button>
+            <button type="button" class="btn" data-cmd="free -h">free -h</button>
+            <button type="button" class="btn" data-cmd="df -h /">df -h /</button>
+            <button type="button" class="btn" data-cmd="git status -s && git log -n 3 --oneline">git status</button>
+            <button type="button" class="btn" data-cmd="yt-dlp --version">yt-dlp --version</button>
+          </div>
+          <div class="term" id="shellOut" style="min-height:260px">WebTok Shell ready. Type a command below and press Enter.\n</div>
+          <form id="shellForm" style="display:flex;gap:8px">
+            <input type="text" id="shellIn" placeholder="$ type a bash command (e.g. ls -la, git status)…" autocomplete="off" style="font-family:ui-monospace,Menlo,monospace">
+            <button type="submit" class="btn red">Run</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- SETTINGS TAB (Site Power + Cloudflare Security!) -->
+      <section id="tab-settings" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <h2><span class="ms" style="color:var(--accent)">power_settings_new</span>Site Power &amp; Maintenance Mode</h2>
+          <div class="sub">Turn WebTok off or back on instantly at the Cloudflare edge.</div>
+          <label class="toggle-row">
+            <div>
+              <b style="display:block;font-size:14px">Turn Site Off (Maintenance Mode)</b>
+              <span class="sub">Shows your custom maintenance screen to visitors until turned back on.</span>
+            </div>
+            <input type="checkbox" id="cfgSuspended">
+          </label>
+          <label class="fld">Maintenance Screen Title
+            <input type="text" id="cfgSuspendTitle" maxlength="120" placeholder="WebTok is temporarily offline">
+          </label>
+          <label class="fld">Maintenance Screen Message
+            <textarea id="cfgSuspendMsg" rows="3" maxlength="400" placeholder="We are doing quick maintenance and will be back online shortly!"></textarea>
+          </label>
+        </div>
+
+        <div class="card">
+          <h2><span class="ms" style="color:var(--accent)">shield</span>Cloudflare Edge Security</h2>
+          <div class="sub">Live Cloudflare Worker security settings protecting your Linux Mint server.</div>
+          <label class="toggle-row">
+            <div>
+              <b style="display:block;font-size:14px">Cloudflare Turnstile Edge Gate</b>
+              <span class="sub">Verifies new browser visitors with Turnstile (24h pass cookie).</span>
+            </div>
+            <input type="checkbox" id="cfgTurnstile">
+          </label>
+          <label class="toggle-row">
+            <div>
+              <b style="display:block;font-size:14px">Per-IP Edge Rate Limiting</b>
+              <span class="sub">30 req/min on auth endpoints, 240 req/min on API endpoints.</span>
+            </div>
+            <input type="checkbox" id="cfgRateLimit">
+          </label>
+          <label class="toggle-row">
+            <div>
+              <b style="display:block;font-size:14px">Exploit &amp; Scanner Blocker</b>
+              <span class="sub">Blocks /.env, /.git, /wp-admin, sqlmap, nikto &amp; vulnerability scanners at the edge.</span>
+            </div>
+            <input type="checkbox" id="cfgScanner">
+          </label>
+          <div style="display:flex;justify-content:flex-end">
+            <button type="button" class="btn red" id="saveAllSettingsBtn"><span class="ms">save</span>Save Settings &amp; Security</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 </div>
 
 <div class="toast hidden" id="toastEl"></div>
 
 <script>
-const WORKER_API = "https://webtok.webtok.workers.dev/__panel_api";
+const SITE_ORIGIN = "https://webtok.webtok.workers.dev";
+const CF_API = SITE_ORIGIN + "/__panel_api";
+const NODE_API = SITE_ORIGIN + "/api/dev-panel";
 const SALT = "wt-panel-v1:";
 const SESSION_KEY = "wt_panel_token_hash";
 
 let panelHash = sessionStorage.getItem(SESSION_KEY) || "";
 let currentConfig = null;
-let commitsCache = [];
+let envCache = [];
+let shellHistory = [];
+let shellHistIdx = -1;
+
+const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 function showToast(msg) {
   const t = document.getElementById("toastEl");
@@ -318,47 +390,44 @@ async function sha256Hex(str) {
   return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function panelFetch(path, opts = {}) {
-  const r = await fetch(WORKER_API + path, {
+async function authedJson(url, opts = {}) {
+  const r = await fetch(url, {
     ...opts,
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + panelHash,
-      ...(opts.headers || {})
-    }
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + panelHash, ...(opts.headers || {}) }
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  if (!r.ok || j.ok === false) throw new Error(j.error || `HTTP ${r.status}`);
   return j;
 }
 
-function paintConfigUI(statusData) {
-  const cfg = statusData.config || {};
+function fmtUptime(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  if (d > 0) return `${d}d ${h}h ${m}m`;
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}m ${s % 60}s`;
+}
+
+function paintCfConfig(data) {
+  const cfg = data.config || {};
   currentConfig = cfg;
   const isSusp = !!cfg.suspended;
 
   const pillCls = isSusp ? "pill bad" : "pill ok";
   const pillTxt = isSusp ? "● SUSPENDED" : "● LIVE";
-  document.getElementById("sbStatusPill").className = pillCls;
-  document.getElementById("sbStatusPill").textContent = pillTxt;
-  document.getElementById("heroPill").className = pillCls;
-  document.getElementById("heroPill").textContent = pillTxt;
-  document.getElementById("heroSub").textContent = isSusp
-    ? `Maintenance mode active: "${cfg.suspendTitle || "Site Paused"}"`
-    : "Serving live traffic through Cloudflare Edge + Linux Mint tunnel";
+  document.getElementById("topStatusPill").className = pillCls;
+  document.getElementById("topStatusPill").textContent = pillTxt;
 
   const qBtn = document.getElementById("quickPowerBtn");
   qBtn.className = isSusp ? "btn green" : "btn red";
-  qBtn.innerHTML = isSusp
-    ? '<span class="ms">play_arrow</span>Turn Site On'
-    : '<span class="ms">power_settings_new</span>Turn Site Off';
+  qBtn.innerHTML = isSusp ? '<span class="ms">play_arrow</span>Turn Site On' : '<span class="ms">power_settings_new</span>Turn Site Off';
 
-  document.getElementById("ovState").textContent = isSusp ? "Suspended (Off)" : "Live (Online)";
-  document.getElementById("ovState").style.color = isSusp ? "var(--bad)" : "var(--ok)";
-  document.getElementById("ovTunnel").textContent = statusData.originConfigured ? "Connected" : "Waiting";
-  document.getElementById("ovTunnel").style.color = statusData.originConfigured ? "var(--ok)" : "var(--warn)";
-  document.getElementById("ovTurnstile").textContent = cfg.turnstileEnabled ? "Enabled" : "Disabled";
-  document.getElementById("ovUpdated").textContent = cfg.updatedAt ? new Date(cfg.updatedAt).toLocaleTimeString() : "Default";
+  document.getElementById("pvStatus").textContent = isSusp ? "Paused (Off)" : (data.originConfigured ? "Online (UP)" : "Starting…");
+  document.getElementById("pvStatus").style.color = isSusp ? "var(--warn)" : (data.originConfigured ? "var(--ok)" : "var(--bad)");
+  document.getElementById("pvFramePill").className = isSusp ? "pill warn" : (data.originConfigured ? "pill ok" : "pill bad");
+  document.getElementById("pvFramePill").textContent = isSusp ? "● PAUSED" : (data.originConfigured ? "● SITE UP" : "● DOWN");
+  document.getElementById("pvTunnel").textContent = data.originConfigured ? "Connected" : "Offline";
+  document.getElementById("pvTurnstile").textContent = cfg.turnstileEnabled ? "Enabled" : "Disabled";
 
   document.getElementById("cfgSuspended").checked = isSusp;
   document.getElementById("cfgSuspendTitle").value = cfg.suspendTitle || "";
@@ -368,152 +437,235 @@ function paintConfigUI(statusData) {
   document.getElementById("cfgScanner").checked = cfg.scannerBlockEnabled !== false;
 }
 
-function renderDeployList(targetId, items) {
-  const box = document.getElementById(targetId);
-  if (!box) return;
-  box.innerHTML = "";
-  if (!items.length) { box.innerHTML = '<div class="sub">No deploys loaded.</div>'; return; }
-  items.forEach((c, i) => {
-    const a = document.createElement("a");
-    a.className = "deploy-row";
-    a.href = c.html_url; a.target = "_blank"; a.rel = "noopener";
-    const msg = String(c.commit?.message || "").split("\n")[0];
-    const author = c.commit?.author?.name || c.author?.login || "Unknown";
-    const dt = c.commit?.author?.date ? new Date(c.commit.author.date).toLocaleString() : "";
-    const sha = String(c.sha || "").slice(0, 7);
-    a.innerHTML = `
-      <div style="min-width:0;flex:1">
-        <div style="font-weight:700;font-size:14px">${i === 0 ? '<span class="pill ok" style="margin-right:6px;padding:2px 8px;font-size:10.5px">LIVE</span>' : ""}${msg.replace(/</g, "&lt;")}</div>
-        <div class="sub" style="margin-top:3px;font-size:12px">${author.replace(/</g, "&lt;")} · ${dt}</div>
-      </div>
-      <span class="sha">${sha}</span>`;
-    box.appendChild(a);
-  });
+async function loadPreviewStatus() {
+  const t0 = performance.now();
+  const data = await authedJson(CF_API + "/status");
+  document.getElementById("pvLatency").textContent = Math.round(performance.now() - t0) + " ms";
+  paintCfConfig(data);
 }
 
-async function runDiagnostics() {
-  const eps = [
-    { name: "Main App Tunnel", url: "https://webtok.webtok.workers.dev/__tunnel_health" },
-    { name: "Media CDN Worker", url: "https://webtok-media.webtok.workers.dev/" },
-    { name: "Live Streams API", url: "https://webtok.webtok.workers.dev/api/live" },
-    { name: "Sounds API", url: "https://webtok.webtok.workers.dev/api/sounds" },
-    { name: "GitHub Repo API", url: "https://api.github.com/repos/wealluselinux/webtok" }
-  ];
-  const grid = document.getElementById("diagGrid");
-  grid.innerHTML = '<div class="sub">Probing endpoints…</div>';
-  const res = await Promise.all(eps.map(async ep => {
-    const t0 = performance.now();
-    const u = ep.url + (ep.url.includes("?") ? "&" : "?") + "_t=" + Date.now();
-    try {
-      const r = await fetch(u, { mode: "cors", cache: "no-store", signal: AbortSignal.timeout(8000) });
-      return { name: ep.name, ok: r.ok, ms: Math.round(performance.now() - t0), info: `HTTP ${r.status}` };
-    } catch {
-      try {
-        const t1 = performance.now();
-        await fetch(u, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(8000) });
-        return { name: ep.name, ok: true, ms: Math.round(performance.now() - t1), info: "Reachable" };
-      } catch {
-        return { name: ep.name, ok: false, ms: Math.round(performance.now() - t0), info: "Offline" };
-      }
-    }
-  }));
-  grid.innerHTML = "";
-  res.forEach(x => {
-    const d = document.createElement("div");
-    d.className = "stat-box";
-    d.innerHTML = `<span class="stat-lbl">${x.name}</span><div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span class="sub">${x.info} · ${x.ms} ms</span><span class="pill ${x.ok ? "ok" : "bad"}" style="padding:3px 9px;font-size:11px">${x.ok ? "Online" : "Offline"}</span></div>`;
-    grid.appendChild(d);
-  });
-}
-
-async function loadAllDashboardData() {
+async function loadDeploys() {
+  const box = document.getElementById("deploysList");
   try {
-    const [statusData, commits] = await Promise.all([
-      panelFetch("/status"),
-      fetch("https://api.github.com/repos/wealluselinux/webtok/commits?sha=main&per_page=20", { cache: "no-store" })
-        .then(r => r.ok ? r.json() : []).catch(() => [])
-    ]);
-    paintConfigUI(statusData);
-    commitsCache = Array.isArray(commits) ? commits : [];
-    renderDeployList("ovDeploys", commitsCache.slice(0, 5));
-    renderDeployList("fullDeploys", commitsCache);
-    runDiagnostics();
-  } catch (err) {
-    showToast("Error: " + err.message);
+    const commits = await fetch("https://api.github.com/repos/wealluselinux/webtok/commits?sha=main&per_page=20", { cache: "no-store" }).then(r => r.json());
+    box.innerHTML = "";
+    (Array.isArray(commits) ? commits : []).forEach((c, i) => {
+      const a = document.createElement("a");
+      a.className = "deploy-row";
+      a.href = c.html_url; a.target = "_blank"; a.rel = "noopener";
+      const msg = String(c.commit?.message || "").split("\n")[0];
+      const author = c.commit?.author?.name || c.author?.login || "Unknown";
+      const dt = c.commit?.author?.date ? new Date(c.commit.author.date).toLocaleString() : "";
+      a.innerHTML = `
+        <div style="min-width:0;flex:1">
+          <div style="font-weight:700;font-size:13.5px">${i === 0 ? '<span class="pill ok" style="margin-right:6px;padding:2px 7px;font-size:10px">LIVE</span>' : ""}${esc(msg)}</div>
+          <div class="sub" style="margin-top:3px">${esc(author)} · ${dt}</div>
+        </div>
+        <span class="sha">${esc(String(c.sha || "").slice(0, 7))}</span>`;
+      box.appendChild(a);
+    });
+  } catch { box.innerHTML = '<div class="sub">Could not load GitHub deploys.</div>'; }
+}
+
+async function loadLogs() {
+  const el = document.getElementById("logsTerm");
+  try {
+    const j = await authedJson(NODE_API + "/logs");
+    const list = j.logs || [];
+    if (!list.length) { el.textContent = "No server logs captured yet."; return; }
+    el.innerHTML = list.map(l => `<div class="log-${esc(l.level)}"><span class="log-ts">${esc(l.ts.slice(11, 19))}</span>[${esc(l.level.toUpperCase())}] ${esc(l.msg)}</div>`).join("");
+    el.scrollTop = el.scrollHeight;
+  } catch (e) { el.textContent = "Logs unavailable (wait for auto-deploy or check server): " + e.message; }
+}
+
+async function loadEvents() {
+  const box = document.getElementById("eventsList");
+  try {
+    const j = await authedJson(NODE_API + "/events");
+    const list = j.events || [];
+    box.innerHTML = list.length ? list.map(ev => `
+      <div class="deploy-row">
+        <div><b style="font-size:13px">${esc(ev.type)}</b><div class="sub" style="margin-top:2px">${esc(ev.detail)}</div></div>
+        <span class="sub">${ev.ts ? new Date(ev.ts).toLocaleString() : ""}</span>
+      </div>`).join("") : '<div class="sub">No events yet.</div>';
+  } catch (e) { box.innerHTML = `<div class="sub">Events unavailable: ${esc(e.message)}</div>`; }
+}
+
+async function loadMetrics() {
+  const box = document.getElementById("metricsGrid");
+  try {
+    const m = await authedJson(NODE_API + "/metrics");
+    box.innerHTML = `
+      <div class="stat-box"><span class="stat-lbl">Server Uptime</span><span class="stat-val">${fmtUptime(m.uptimeSec)}</span></div>
+      <div class="stat-box"><span class="stat-lbl">System Uptime</span><span class="stat-val">${fmtUptime(m.sysUptimeSec)}</span></div>
+      <div class="stat-box"><span class="stat-lbl">HTTP Requests / 5xx</span><span class="stat-val">${m.reqCount} / ${m.errCount}</span></div>
+      <div class="stat-box"><span class="stat-lbl">CPU Load (1m / 5m / 15m)</span><span class="stat-val">${(m.loadAvg || []).join(" · ")}</span></div>
+      <div class="stat-box"><span class="stat-lbl">System RAM (${m.sysMemPct}%)</span><span class="stat-val">${m.sysUsedMb} / ${m.sysTotalMb} MB</span><div class="bar-track"><div class="bar-fill" style="width:${m.sysMemPct}%"></div></div></div>
+      <div class="stat-box"><span class="stat-lbl">Node Process RSS / Heap</span><span class="stat-val">${m.rssMb} MB / ${m.heapUsedMb} MB</span></div>
+      <div class="stat-box"><span class="stat-lbl">Users</span><span class="stat-val">${m.counts?.users ?? 0}</span></div>
+      <div class="stat-box"><span class="stat-lbl">Videos</span><span class="stat-val">${m.counts?.videos ?? 0}</span></div>
+      <div class="stat-box"><span class="stat-lbl">Comments</span><span class="stat-val">${m.counts?.comments ?? 0}</span></div>
+      <div class="stat-box"><span class="stat-lbl">Messages</span><span class="stat-val">${m.counts?.messages ?? 0}</span></div>`;
+  } catch (e) { box.innerHTML = `<div class="sub">Metrics unavailable: ${esc(e.message)}</div>`; }
+}
+
+async function loadCompute() {
+  const box = document.getElementById("computeGrid");
+  try {
+    const c = await authedJson(NODE_API + "/compute");
+    box.innerHTML = `
+      <div class="stat-box"><span class="stat-lbl">Hostname</span><span class="stat-val">${esc(c.hostname)}</span></div>
+      <div class="stat-box"><span class="stat-lbl">OS / Kernel</span><span class="stat-val">${esc(c.platform)} ${esc(c.release)} (${esc(c.arch)})</span></div>
+      <div class="stat-box"><span class="stat-lbl">CPU Model</span><span class="stat-val" style="font-size:13.5px">${esc(c.cpuModel)}</span></div>
+      <div class="stat-box"><span class="stat-lbl">CPU Cores</span><span class="stat-val">${c.cpuCores} cores</span></div>
+      <div class="stat-box"><span class="stat-lbl">Total / Free RAM</span><span class="stat-val">${c.totalRamGb} GB / ${c.freeRamGb} GB</span></div>
+      <div class="stat-box"><span class="stat-lbl">Disk (/)</span><span class="stat-val">${c.disk ? `${c.disk.used} / ${c.disk.size} (${c.disk.pct})` : "Unknown"}</span></div>
+      <div class="stat-box"><span class="stat-lbl">Node.js Runtime</span><span class="stat-val">${esc(c.nodeVersion)}</span></div>
+      <div class="stat-box"><span class="stat-lbl">Working Directory</span><span class="stat-val" style="font-size:13px">${esc(c.cwd)}</span></div>`;
+  } catch (e) { box.innerHTML = `<div class="sub">Compute specs unavailable: ${esc(e.message)}</div>`; }
+}
+
+function renderEnvList() {
+  const box = document.getElementById("envList");
+  const q = (document.getElementById("envSearch")?.value || "").trim().toLowerCase();
+  const list = q ? envCache.filter(v => v.key.toLowerCase().includes(q)) : envCache;
+  box.innerHTML = list.length ? list.map(v => `
+    <div class="env-row">
+      <span style="color:#ff6b81;font-weight:700">${esc(v.key)}</span>
+      <span style="color:#ccc;word-break:break-all">${esc(v.value)}</span>
+    </div>`).join("") : '<div class="sub">No matching environment variables.</div>';
+}
+
+async function loadEnv() {
+  try {
+    const j = await authedJson(NODE_API + "/env");
+    envCache = j.vars || [];
+    renderEnvList();
+  } catch (e) { document.getElementById("envList").innerHTML = `<div class="sub">Environment unavailable: ${esc(e.message)}</div>`; }
+}
+
+async function runShellCmd(cmd) {
+  const out = document.getElementById("shellOut");
+  out.textContent += `\n$ ${cmd}\n`;
+  out.scrollTop = out.scrollHeight;
+  try {
+    const r = await authedJson(NODE_API + "/shell", { method: "POST", body: JSON.stringify({ cmd }) });
+    if (r.stdout) out.textContent += r.stdout;
+    if (r.stderr) out.textContent += (r.stdout && !r.stdout.endsWith("\n") ? "\n" : "") + r.stderr;
+    if (!r.stdout && !r.stderr) out.textContent += `(exit ${r.exitCode})\n`;
+  } catch (e) {
+    out.textContent += `Error: ${e.message}\n`;
   }
+  out.scrollTop = out.scrollHeight;
 }
 
-async function savePatch(patch, okMsg) {
+async function saveCfPatch(patch, okMsg) {
   try {
-    const res = await panelFetch("/config", { method: "POST", body: JSON.stringify(patch) });
-    paintConfigUI({ config: res.config, originConfigured: true });
+    const res = await authedJson(CF_API + "/config", { method: "POST", body: JSON.stringify(patch) });
+    paintCfConfig({ config: res.config, originConfigured: true });
     showToast(okMsg);
-  } catch (err) {
-    showToast("Save failed: " + err.message);
-  }
+    document.getElementById("pvIframe").src = SITE_ORIGIN + "/?_pv=" + Date.now();
+  } catch (e) { showToast("Save failed: " + e.message); }
 }
 
-document.getElementById("quickPowerBtn").onclick = async () => {
+async function loadAll() {
+  await loadPreviewStatus().catch(e => showToast(e.message));
+  loadDeploys();
+}
+
+document.getElementById("quickPowerBtn").onclick = () => {
   if (!currentConfig) return;
   const nextOff = !currentConfig.suspended;
-  await savePatch({ suspended: nextOff }, nextOff ? "Site turned OFF (Maintenance Mode)" : "Site is back LIVE!");
+  saveCfPatch({ suspended: nextOff }, nextOff ? "Site turned OFF (Maintenance Mode)" : "Site is back LIVE!");
 };
-
-document.getElementById("saveSettingsBtn").onclick = async () => {
-  await savePatch({
+document.getElementById("saveAllSettingsBtn").onclick = () => {
+  saveCfPatch({
     suspended: document.getElementById("cfgSuspended").checked,
     suspendTitle: document.getElementById("cfgSuspendTitle").value.trim(),
-    suspendMessage: document.getElementById("cfgSuspendMsg").value.trim()
-  }, "Site settings saved to Cloudflare!");
-};
-
-document.getElementById("saveSecurityBtn").onclick = async () => {
-  await savePatch({
+    suspendMessage: document.getElementById("cfgSuspendMsg").value.trim(),
     turnstileEnabled: document.getElementById("cfgTurnstile").checked,
     rateLimitEnabled: document.getElementById("cfgRateLimit").checked,
     scannerBlockEnabled: document.getElementById("cfgScanner").checked
-  }, "Cloudflare Edge Security updated!");
+  }, "Settings & Cloudflare Security saved!");
 };
 
-document.getElementById("refreshAllBtn").onclick = () => { loadAllDashboardData(); showToast("Refreshed!"); };
+document.getElementById("pvReloadBtn").onclick = () => {
+  loadPreviewStatus();
+  document.getElementById("pvIframe").src = SITE_ORIGIN + "/?_pv=" + Date.now();
+};
+document.getElementById("refreshAllBtn").onclick = () => { loadAll(); showToast("Refreshed!"); };
+document.getElementById("reloadLogsBtn").onclick = loadLogs;
+document.getElementById("reloadEventsBtn").onclick = loadEvents;
+document.getElementById("reloadMetricsBtn").onclick = loadMetrics;
+document.getElementById("envSearch").oninput = renderEnvList;
 
-const TITLES = { overview: "Service Overview", deploys: "Deploys", settings: "Site Settings", security: "Cloudflare Security", diag: "Diagnostics" };
+document.getElementById("shellQuick").onclick = e => {
+  const b = e.target.closest("[data-cmd]");
+  if (b) runShellCmd(b.dataset.cmd);
+};
+document.getElementById("shellForm").onsubmit = e => {
+  e.preventDefault();
+  const inp = document.getElementById("shellIn");
+  const cmd = inp.value.trim();
+  if (!cmd) return;
+  shellHistory.unshift(cmd);
+  shellHistIdx = -1;
+  inp.value = "";
+  runShellCmd(cmd);
+};
+document.getElementById("shellIn").onkeydown = e => {
+  if (e.key === "ArrowUp" && shellHistory.length) {
+    shellHistIdx = Math.min(shellHistory.length - 1, shellHistIdx + 1);
+    e.target.value = shellHistory[shellHistIdx];
+    e.preventDefault();
+  } else if (e.key === "ArrowDown") {
+    shellHistIdx = Math.max(-1, shellHistIdx - 1);
+    e.target.value = shellHistIdx >= 0 ? shellHistory[shellHistIdx] : "";
+    e.preventDefault();
+  }
+};
+
 document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
   btn.onclick = () => {
     const t = btn.dataset.tab;
     document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.toggle("on", b === btn));
-    ["overview", "deploys", "settings", "security", "diag"].forEach(k => {
+    ["preview", "deploys", "logs", "events", "metrics", "compute", "env", "shell", "settings"].forEach(k => {
       document.getElementById("tab-" + k)?.classList.toggle("hidden", k !== t);
     });
-    document.getElementById("pageTitle").textContent = TITLES[t] || "Dashboard";
+    if (t === "deploys") loadDeploys();
+    if (t === "logs") loadLogs();
+    if (t === "events") loadEvents();
+    if (t === "metrics") loadMetrics();
+    if (t === "compute") loadCompute();
+    if (t === "env") loadEnv();
   };
 });
 
 document.getElementById("lockBtn").onclick = () => {
   sessionStorage.removeItem(SESSION_KEY);
   panelHash = "";
-  document.getElementById("dashShell").classList.add("hidden");
+  document.getElementById("dashRoot").classList.add("hidden");
   document.getElementById("gateWrap").classList.remove("hidden");
 };
 
-async function openDashboard() {
+function openDash() {
   document.getElementById("gateWrap").classList.add("hidden");
-  document.getElementById("dashShell").classList.remove("hidden");
-  await loadAllDashboardData();
+  document.getElementById("dashRoot").classList.remove("hidden");
+  loadAll();
 }
 
 document.getElementById("gateForm").onsubmit = async e => {
   e.preventDefault();
   const code = document.getElementById("codeIn").value;
   const err = document.getElementById("gateErr");
-  err.textContent = "Verifying with Cloudflare…";
+  err.textContent = "Verifying…";
   try {
     panelHash = await sha256Hex(SALT + code);
-    await panelFetch("/status");
+    await authedJson(CF_API + "/status");
     sessionStorage.setItem(SESSION_KEY, panelHash);
     document.getElementById("codeIn").value = "";
     err.textContent = "";
-    openDashboard();
+    openDash();
   } catch {
     panelHash = "";
     err.textContent = "Invalid access code.";
@@ -521,7 +673,7 @@ document.getElementById("gateForm").onsubmit = async e => {
 };
 
 if (panelHash) {
-  panelFetch("/status").then(() => openDashboard()).catch(() => {
+  authedJson(CF_API + "/status").then(() => openDash()).catch(() => {
     sessionStorage.removeItem(SESSION_KEY);
     panelHash = "";
   });
